@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12"><title>GOLD SNIPER AI V4</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--line:#263244;--gold:#e8bd57;--muted:#9aa8bb;--green:#32d296;--red:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#20243a 0,var(--bg) 45%);color:#f6f7fb;font:15px system-ui,Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:23px;margin:0;color:var(--gold);letter-spacing:.5px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pill{border:1px solid var(--line);padding:7px 11px;border-radius:99px;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.card{background:linear-gradient(145deg,#151e2d,#0e1420);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.label{font-size:12px;color:var(--muted)}.big{font-size:27px;font-weight:750;margin-top:7px}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
+.signal{font-size:30px;font-weight:850;letter-spacing:1px}.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}.level{background:#0a101a;border-radius:10px;padding:10px}.level b{display:block;margin-top:5px;font-size:16px;overflow-wrap:anywhere}
+.wide{grid-column:1/-1}.note{color:var(--muted);font-size:12px;line-height:1.6}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #202b3a}.row:last-child{border:0}
+button{background:var(--gold);color:#16120a;border:0;border-radius:10px;padding:10px 14px;font-weight:700}footer{color:var(--muted);font-size:11px;margin-top:18px;line-height:1.6}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.big{font-size:24px}}
+</style></head><body><main>
+<header class="top"><div><h1>GOLD SNIPER AI <span style="font-size:13px">V4</span></h1><div class="sub">XAUUSD · M5 · Dukascopy · Signal only</div></div><span class="pill" id="status">Memuat data…</span></header>
+<section class="grid">
+<div class="card"><div class="label">HARGA TERAKHIR (BID)</div><div class="big gold" id="price">—</div><div class="sub" id="time">Menunggu data</div></div>
+<div class="card"><div class="label">STATUS SINYAL</div><div class="signal" id="signal">WAIT</div><div class="sub" id="reason">Belum ada data terbaru</div></div>
+<div class="card wide"><div class="label">RENCANA TRANSAKSI</div><div class="levels"><div class="level"><span class="label">ENTRY</span><b id="entry">—</b></div><div class="level"><span class="label">STOP LOSS</span><b id="sl">—</b></div><div class="level"><span class="label">TAKE PROFIT</span><b id="tp">—</b></div></div></div>
+<div class="card"><div class="label">INDIKATOR</div><div class="row"><span>EMA 20</span><b id="ema20">—</b></div><div class="row"><span>EMA 50</span><b id="ema50">—</b></div><div class="row"><span>RSI 14</span><b id="rsi">—</b></div><div class="row"><span>ATR 14</span><b id="atr">—</b></div></div>
+<div class="card"><div class="label">PENGATURAN RISIKO</div><div class="row"><span>Risiko / transaksi</span><b>1%</b></div><div class="row"><span>Risk : Reward</span><b>1 : 1,5</b></div><div class="row"><span>Jam sinyal</span><b>13.00–20.00 WIB</b></div><div class="row"><span>Eksekusi</span><b>Manual MT5</b></div></div>
+<div class="card wide"><div class="label">CATATAN</div><p class="note" id="disclaimer">Sinyal informatif, bukan jaminan profit. Periksa spread dan slippage broker. Data Dukascopy dapat berbeda dari harga FINEX.</p><button onclick="loadData()">Muat ulang</button></div>
+</section><footer>Dashboard tidak mengeksekusi transaksi. Data diperbarui oleh GitHub Actions; jadwal lima menit dapat terlambat karena antrean GitHub.</footer>
+</main><script>
+async function loadData(){const s=document.getElementById('status');s.textContent='Memuat…';try{
+const r=await fetch('./data/signal.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Data belum tersedia');const d=await r.json();
+const fmt=v=>v===null||v===undefined||!Number.isFinite(Number(v))?'—':Number(v).toFixed(2);
+document.getElementById('price').textContent=fmt(d.price);document.getElementById('time').textContent=d.timeWib||'—';
+const sig=d.signal||'WAIT',el=document.getElementById('signal');el.textContent=sig;el.className='signal '+(sig==='BUY'?'green':sig==='SELL'?'red':'');
+document.getElementById('reason').textContent=d.reason||'—';document.getElementById('entry').textContent=fmt(d.entry);
+document.getElementById('sl').textContent=fmt(d.stopLoss);document.getElementById('tp').textContent=fmt(d.takeProfit);
+document.getElementById('ema20').textContent=fmt(d.ema20);document.getElementById('ema50').textContent=fmt(d.ema50);
+document.getElementById('rsi').textContent=fmt(d.rsi);document.getElementById('atr').textContent=fmt(d.atr);
+s.textContent='Update: '+(d.updatedWib||'—');
+}catch(e){s.textContent='Data belum tersedia';document.getElementById('reason').textContent=e.message;}}
+loadData();setInterval(loadData,60000);
+</script></body></html>
